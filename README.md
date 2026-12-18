@@ -7,11 +7,12 @@ readings as short videos. It takes one voice recording and produces 9:16 and
 16:9 videos with word-timed captions, pictures matched to what is being read,
 title cards, mastered audio, a thumbnail and the post text.
 
-I use it for my own channels: **50+ videos published on YouTube, TikTok and
-Instagram, 15,000+ views and 250+ followers, all organic.** Every one of
-those videos was made with this app.
+By November 2026, my own channels had reached **50+ videos published on YouTube, TikTok and
+Instagram, 15,000+ views and 250+ followers, all organic.** I made those videos in Studio.
 
-**[Watch the demo →](https://oleksandrpashynskyi.com/audiogram-demo)**
+**[Try a real transcript edit](https://oleksandrpashynskyi.com/studio-demo/#cut)** · [Open the full editor](https://oleksandrpashynskyi.com/studio-demo/#editor) · [Run the benchmark](benchmarks/)
+
+Listen for a repeated word, cut the first take and check the result against the 27-word script. The browser preview uses your changes in this tab. The two original exports came from the desktop app.
 
 ![The Studio: the transcript, the live preview and the Look tab's picture styles](docs/images/studio-look-tab.webp)
 
@@ -19,13 +20,20 @@ those videos was made with this app.
 > screenshots and selected code from it. I am happy to walk through the full
 > code in an interview.
 
+## When an export erased a newer edit
+
+I could start an export, rename the project and see the old name return when the render finished. The worker saved a copy it had loaded minutes earlier. Even a perfectly serialized write could overwrite newer data.
+
+I kept the original settings for rendering. To save the result, the worker takes a per-project lock, reloads the current project, updates only its own fields and saves atomically. An integration test changes settings mid-render and checks that both the edit and completed export survive. This works in one server process. More processes would require a lock shared between them or a transactional store.
+
+[Try the two save paths](https://oleksandrpashynskyi.com/audiogram#save) · [Read the Python implementation](samples/api/project_store.py#L128-L175) · [See how the UI handles failed saves, undo and rapid cuts](samples/web/src/hooks/use-audio-edits.test.tsx#L33-L79)
+
 ## At a glance
 
 | | |
 |---|---|
 | Stack | Python, Flask, React, TypeScript, Vite, Tailwind CSS, NumPy, OpenCV, faster-whisper (CUDA), FFmpeg (NVENC), WebSockets, MCP |
-| Size | 670+ commits since April 2026 |
-| Tests | 2,800+ Python tests (pytest) and 960+ front-end tests (Vitest, React Testing Library) |
+| Tests | Python regression tests for frame fidelity and project updates, Vitest and React Testing Library for edits, saves and undo |
 | Quality gates | ruff, `mypy --strict`, size and complexity limits, a route inventory, golden-frame fingerprints |
 | Decisions | 40+ written decision records, one per design change |
 
@@ -71,14 +79,8 @@ flowchart LR
 
 ## Engineering highlights
 
-- **Render time cut about 8x**, from 13x the video's length to under 2x. I
-  profiled a CPU-bound frame compositor that was starving the GPU encoder,
-  rewrote it in NumPy, produced frames on worker threads, and verified the
-  output byte-identical to the serial version.
-- **Every speed-up proven identical.** Later frame optimisations are held to
-  the earlier code by tests on random inputs, and a fingerprint run compares
-  every frame and the sound of a full render with master before an engine
-  change merges.
+- **About 8× higher encoding throughput.** Smaller blends, buffer reuse and parallel frame production reduced encoding time per second of video from 13.0 to 1.6 seconds in the original portrait tests. See the [timings, method and standalone NumPy benchmark](benchmarks/).
+- **Frame checks.** The image placement test keeps the earlier implementation as a reference and compares every pixel on randomized inputs.
 - **Safe concurrent editing.** Every change to a project goes through one
   load-mutate-save step under a per-project lock, written atomically, then a
   WebSocket event updates the studio.
@@ -106,9 +108,9 @@ other modules from it, so they are for reading, not running.
 
 ## How it was built
 
-I built Audiogram Studio with AI-assisted development: about 500 of its 670+
-commits were co-authored with Claude Code. I set the requirements, made the
-product and design decisions, and reviewed and tested the changes.
+I set the requirements, designed the editing workflow, reviewed code and tested the changes. I used AI coding tools to help implement and review the software.
+
+One decision I had to make was whether to lower the resolution or frame rate to meet the render target. I kept 1080p at 24 fps. The main frames could be computed independently, so I used a bounded set of parallel tasks and wrote the frames in order. The regression check compares their output with the serial reference.
 
 ## Contact
 
