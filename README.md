@@ -7,8 +7,7 @@ readings as short videos. It takes one voice recording and produces 9:16 and
 16:9 videos with word-timed captions, pictures matched to what is being read,
 title cards, mastered audio, a thumbnail and the post text.
 
-By November 2026, my own channels had reached **50+ videos published on YouTube, TikTok and
-Instagram, 15,000+ views and 250+ followers, all organic.** I made those videos in Studio.
+By November 2026 I had used Studio to publish **50+ videos** on YouTube, TikTok and Instagram. They reached **15,000+ organic views** and my channels grew to **250+ followers**.
 
 **[Try a real transcript edit](https://oleksandrpashynskyi.com/studio-demo/#cut)** · [Open the full editor](https://oleksandrpashynskyi.com/studio-demo/#editor) · [Run the benchmark](benchmarks/)
 
@@ -109,6 +108,8 @@ other modules from it, so they are for reading, not running.
 ## How it was built
 
 I set the requirements, designed the editing workflow, reviewed code and tested the changes. I used AI coding tools to help implement and review the software.
+
+One example of reviewing AI-assisted work is the [timing comparison](benchmarks/#why-the-replay-uses-only-two-runs). An earlier draft treated rounded rates as two measurements of the same clip. The original timing notes showed different clip lengths. The replay now compares two runs of equal length, and the overview reports the overall speedup per second of video.
 
 One decision I had to make was whether to lower the resolution or frame rate to meet the render target. I kept 1080p at 24 fps. The main frames could be computed independently, so I used a bounded set of parallel tasks and wrote the frames in order. The regression check compares their output with the serial reference.
 

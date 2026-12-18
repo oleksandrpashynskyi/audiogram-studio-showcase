@@ -33,6 +33,10 @@ The June 2026 notes recorded one encoding wall time per configuration on an eigh
 | Reuse the output buffer | 40.0 s | 93.8 s | 2.35 |
 | Add six workers | 40.0 s | 62.3 s | 1.56 |
 
+### Why the replay uses only two runs
+
+An earlier AI-assisted version of the comparison multiplied rounded rates (13.0 and 1.6) by 40 and presented the results as elapsed times. That gives 520 and 64 seconds, but neither number is a recorded run. The table above preserves each clip length alongside its measurement.
+
 The first and last videos differ in length. The overall throughput comparison is (620.6 / 47.6) ÷ (62.3 / 40.0), about **8.4×**. The interactive replay uses only the final two runs on the 40-second clip. Those isolate the worker change, about **1.5×** for the full encode. The timing bars replay measured durations.
 
 ## Quality checks
