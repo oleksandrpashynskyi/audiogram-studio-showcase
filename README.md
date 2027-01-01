@@ -7,7 +7,7 @@ readings as short videos. It takes one voice recording and produces 9:16 and
 16:9 videos with word-timed captions, pictures matched to what is being read,
 title cards, mastered audio, a thumbnail and the post text.
 
-By November 2026 I had used Studio to publish **50+ videos** on YouTube, TikTok and Instagram. They reached **15,000+ organic views** and my channels grew to **250+ followers**.
+Solo project, April 2026 to present. My City Tech capstone project. 890+ commits on master.
 
 **[Try a real transcript edit](https://oleksandrpashynskyi.com/studio-demo/#cut)** · [Open the full editor](https://oleksandrpashynskyi.com/studio-demo/#editor) · [Run the benchmark](benchmarks/)
 
@@ -31,7 +31,7 @@ I kept the original settings for rendering. To save the result, the worker takes
 
 | | |
 |---|---|
-| Stack | Python, Flask, React, TypeScript, Vite, Tailwind CSS, NumPy, OpenCV, faster-whisper (CUDA), FFmpeg (NVENC), WebSockets, MCP |
+| Stack | Python, Flask, React, TypeScript, Vite, Tailwind CSS, Radix UI, NumPy, OpenCV, faster-whisper (CUDA), FFmpeg (NVENC), PyAV, librosa, WebSockets, agent CLI, MCP |
 | Tests | Python regression tests for frame fidelity and project updates, Vitest and React Testing Library for edits, saves and undo |
 | Quality gates | ruff, `mypy --strict`, size and complexity limits, a route inventory, golden-frame fingerprints |
 | Decisions | 40+ written decision records, one per design change |
@@ -60,7 +60,7 @@ I kept the original settings for rendering. To save the result, the worker takes
 
 ## Architecture
 
-A Flask engine, a NumPy render engine, a React studio and an MCP server. The
+A Flask engine, a NumPy render engine, a React studio, an agent CLI and an MCP server. The
 studio and the MCP server reach the engine only over HTTP on loopback; a test
 enforces that layering. Full overview: **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
@@ -76,6 +76,8 @@ flowchart LR
     engine --> enc["FFmpeg / NVENC"] --> out[Videos, thumbnail, post text]
 ```
 
+I built Audiogram Studio's web API, render engine, captioning workflow, thumbnail lab, agent CLI and MCP server. The agent CLI is used for editing and rendering by my multi-agent AI video pipeline.
+
 ## Engineering highlights
 
 - **About 8× higher encoding throughput.** Smaller blends, buffer reuse and parallel frame production reduced encoding time per second of video from 13.0 to 1.6 seconds in the original portrait tests. See the [timings, method and standalone NumPy benchmark](benchmarks/).
@@ -88,6 +90,10 @@ flowchart LR
 - **A contract between Python and TypeScript.** The lists both sides need
   (settings, choices, bounds) are generated from the Python modules into a
   TypeScript file, and a test fails when it is out of date.
+
+## Docker deployment
+
+I packaged Studio with Docker Compose: an Nginx reverse proxy checks sign-in before forwarding requests to the Flask/Gunicorn backend on a private Docker network. Persistent volumes keep project files, and Uptime Kuma checks service health every 20 seconds. Repeated failed sign-in attempts lock the account temporarily. I verified backup restore, GPU rendering, and CPU-only video export on a Chromebook.
 
 ## Code samples
 
